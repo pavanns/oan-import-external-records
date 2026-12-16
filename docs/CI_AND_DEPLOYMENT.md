@@ -66,15 +66,17 @@ first password). Keep the Secret: the database volume was created with its `POST
 
 ## Logging in
 
-There is no public route yet (oan-helm `virtualService`, off until a host is agreed):
+Dev: https://import-external-records.development.oanstaging.com, through the development Gateway (oan-helm
+`virtualService` in `environments/dev/values/oan-import-external-records.yaml`). Staging has no route yet: use
+`kubectl -n farmer-services port-forward svc/oan-import-external-records-odoo 8069:8069` and http://localhost:8069.
+
+Log in as `admin` with the password from the Secret:
 
 ```bash
 kubectl -n farmer-services get secret oan-import-external-records -o jsonpath='{.data.ODOO_ADMIN_PASSWORD}' | base64 -d; echo
-kubectl -n farmer-services port-forward svc/oan-import-external-records-odoo 8069:8069
 ```
 
-Open http://localhost:8069 and log in as `admin`. Then set up users, roles and master data as in the
-[README](../README.md#configure).
+Then set up users, roles and master data as in the [README](../README.md#configure).
 
 ## Turning on sending to the registry
 
@@ -87,6 +89,5 @@ Only once it is agreed, in Imported Records → Configurations → Settings: che
 kubectl get pods -n farmer-services -l app.kubernetes.io/instance=oan-import-external-records -o wide
 kubectl logs -n farmer-services deploy/oan-import-external-records-odoo -c modules     # install or upgrade
 kubectl logs -n farmer-services deploy/oan-import-external-records-odoo --tail=50
-kubectl port-forward -n farmer-services svc/oan-import-external-records-odoo 8069:8069
-curl http://localhost:8069/web/health        # {"status": "pass"}
+curl https://import-external-records.development.oanstaging.com/web/health        # dev: {"status": "pass"}
 ```
